@@ -224,22 +224,46 @@ void addKQueue(Queue& q, int index, int k)
     }
 }
 
-// Сортировка очереди
+// Сортировка очереди методом вставки
 void sortQueue(Queue& q, bool ascending) 
 {
     if (isEmptyQueue(q)) 
     {
         return;
     }
-    for (QueueNode* i = q.head; i->next != nullptr; i = i->next) 
+
+    Queue sortedQ;
+    initQueue(sortedQ);
+
+    // Извлекаем элементы из исходной очереди
+    while (!isEmptyQueue(q)) 
     {
-        for (QueueNode* j = i->next; j != nullptr; j = j->next) 
+        int current = q.head->data;
+        dequeue(q); // Достаем из начала
+
+        // Ищем место для вставки текущего элемента во временную очередь
+        while (!isEmptyQueue(sortedQ) && (ascending ? sortedQ.tail->data > current : sortedQ.tail->data < current)) 
         {
-            if (ascending ? i->data > j->data : i->data < j->data) 
-            {
-                swap(i->data, j->data);
-            }
+            enqueue(q, sortedQ.head->data); // Возвращаем "неправильные" элементы в исходную
+            dequeue(sortedQ);
         }
+        
+        // Вставляем текущий элемент в sortedQ
+        enqueue(sortedQ, current);
+
+        // Возвращаем отложенные элементы обратно в sortedQ
+        while (!isEmptyQueue(q)) 
+        {
+            enqueue(sortedQ, q.head->data);
+            dequeue(q);
+        }
+    }
+
+    // Перекладываем готовый результат обратно в исходную очередь
+    while (!isEmptyQueue(sortedQ)) 
+    {
+        enqueue(q, sortedQ.head->data);
+        dequeue(sortedQ);
     }
 }
 
