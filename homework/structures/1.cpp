@@ -1,13 +1,18 @@
 #include <iostream>
+#include <clocale>
+
 using namespace std;
 
-struct Advertising {
+struct Advertising 
+{
     int adsShown;           // сколько объявлений показано
     double Percentage; // сколько процентов нажали
     double avgPerClick;// средний доход за клик
 };
 
-int main() {
+int main() 
+{
+    setlocale(LC_ALL, "Russian");
     Advertising ad;
     
     cout << "Введите количество показанных объявлений: ";
