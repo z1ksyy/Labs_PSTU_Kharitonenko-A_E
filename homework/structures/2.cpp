@@ -14,6 +14,7 @@ struct Employee
 
 int main() 
 {
+    setlocale(LC_ALL, "Russian")
     Employee emp;
 
     cout << "Введите ФИО работника: ";
