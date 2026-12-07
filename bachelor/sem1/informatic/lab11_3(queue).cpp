@@ -31,6 +31,29 @@ bool isEmptyQueue(Queue& q)
     return q.head == nullptr;
 }
 
+QueueNode* add_begin1(QueueNode* first, int val) 
+{
+    QueueNode* p = new QueueNode;
+    p->data = val;
+    p->next = first;
+    return p;
+}
+
+void update_queue_tail(Queue& q) 
+{
+    if (q.head == nullptr) 
+    {
+        q.tail = nullptr;
+        return;
+    }
+    QueueNode* cur = q.head;
+    while (cur->next != nullptr) 
+    {
+        cur = cur->next;
+    }
+    q.tail = cur;
+}
+
 // Добавление в конец
 void enqueue(Queue& q, int value) 
 {
@@ -95,12 +118,8 @@ void clearQueue(Queue& q)
 // Добавление в начало очереди
 void addToStartQueue(Queue& q, int value) 
 {
-    QueueNode* newNode = new QueueNode{value, q.head};
-    q.head = newNode;
-    if (q.tail == nullptr) 
-    {
-        q.tail = newNode;
-    }
+    q.head = add_begin1(q.head, value);
+    update_queue_tail(q);
     q.size++;
 }
 
