@@ -1,33 +1,32 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
 #include <windows.h>
-#include <string>
+#include <cstring>
 
 using namespace std;
-
 
 // Структуры узла и стека
 struct Node 
 {
-    int data;           // Данные
+    char* data;         // Строковые данные
     Node* next_ptr;     // Указатель на следующий узел
 };
 
 struct Stack 
 {
-    Node* head;         // Голова стека
+    Node* head;         // Голова стека (вершина)
     int size;           // Количество элементов
 };
 
-
 // Функции для работы со стеком
 
-
 // Создание узла и инициализация его полей
-void SetNode(Node*& temp, int data, Node* next_ptr) 
+void SetNode(Node*& temp, const char* data, Node* next_ptr) 
 {
     temp = new Node;
+    temp->data = new char[strlen(data) + 1];
+    strcpy(temp->data, data);
     temp->next_ptr = next_ptr;
-    temp->data = data;
 }
 
 // Инициализация стека
@@ -38,7 +37,7 @@ void SetStack(Stack& MyStack)
 }
 
 // Добавление элемента на вершину
-void Push(Stack& MyStack, const int& data) 
+void Push(Stack& MyStack, const char* data) 
 {
     Node* new_node;
     SetNode(new_node, data, MyStack.head);
@@ -53,6 +52,7 @@ void Pop(Stack& MyStack)
     {
         Node* delete_element = MyStack.head;
         MyStack.head = MyStack.head->next_ptr;
+        delete[] delete_element->data;
         delete delete_element;
         MyStack.size--;
     }
@@ -63,10 +63,7 @@ void ClearStack(Stack& MyStack)
 {
     while (MyStack.head != nullptr) 
     {
-        Node* delete_element = MyStack.head;
-        MyStack.head = MyStack.head->next_ptr;
-        delete delete_element;
-        MyStack.size--;
+        Pop(MyStack);
     }
 }
 
@@ -88,38 +85,18 @@ void Show(Stack& MyStack)
     cout << endl;
 }
 
-// Операции со стеком
-
 // Значение головы стека
-int Peek(Stack& MyStack) 
+const char* Peek(Stack& MyStack) 
 {
     if (MyStack.head != nullptr) 
     {
         return MyStack.head->data;
     }
-    return -1;
-}
-
-// Вспомогательная функция для создания копии стека
-void copyStack(Stack& source, Stack& dest) 
-{
-    Stack temp;
-    SetStack(temp);
-    while (source.head != nullptr) 
-    {
-        Push(temp, Peek(source));
-        Pop(source);
-    }
-    while (temp.head != nullptr) 
-    {
-        Push(source, Peek(temp));
-        Push(dest, Peek(temp));
-        Pop(temp);
-    }
+    return "";
 }
 
 // Добавление в конец (на дно стека)
-void addToBottomStack(Stack& MyStack, int value) 
+void addToBottomStack(Stack& MyStack, const char* value) 
 {
     Stack temp;
     SetStack(temp);
@@ -137,8 +114,12 @@ void addToBottomStack(Stack& MyStack, int value)
 }
 
 // Добавление по индексу (0 - вершина)
-void addAtIndexStack(Stack& MyStack, int value, int index) 
+void addAtIndexStack(Stack& MyStack, const char* value, int index) 
 {
+    if (index < 0 || index > MyStack.size) 
+    {
+        return;
+    }
     Stack temp;
     SetStack(temp);
     int currentIndex = 0;
@@ -158,22 +139,23 @@ void addAtIndexStack(Stack& MyStack, int value, int index)
 }
 
 // Добавление до заданного элемента
-void addBeforeStack(Stack& MyStack, int target, int value) 
+void addBeforeStack(Stack& MyStack, const char* target, const char* value) 
 {
     Stack temp;
     SetStack(temp);
     bool found = false;
+    char buffer[256];
     
     while (MyStack.head != nullptr) 
     {
-        int current = Peek(MyStack);
+        strcpy(buffer, Peek(MyStack));
         Pop(MyStack);
-        if (current == target && !found) 
+        if (strcmp(buffer, target) == 0 && !found) 
         {
             Push(temp, value);
             found = true;
         }
-        Push(temp, current);
+        Push(temp, buffer);
     }
     while (temp.head != nullptr) 
     {
@@ -183,18 +165,19 @@ void addBeforeStack(Stack& MyStack, int target, int value)
 }
 
 // Добавление после заданного элемента
-void addAfterStack(Stack& MyStack, int target, int value) 
+void addAfterStack(Stack& MyStack, const char* target, const char* value) 
 {
     Stack temp;
     SetStack(temp);
     bool found = false;
+    char buffer[256];
     
     while (MyStack.head != nullptr) 
     {
-        int current = Peek(MyStack);
+        strcpy(buffer, Peek(MyStack));
         Pop(MyStack);
-        Push(temp, current);
-        if (current == target && !found) 
+        Push(temp, buffer);
+        if (strcmp(buffer, target) == 0 && !found) 
         {
             Push(temp, value);
             found = true;
@@ -206,25 +189,104 @@ void addAfterStack(Stack& MyStack, int target, int value)
         Pop(temp);
     }
 }
-
-// Удаление K элементов с заданного индекса
-void deleteKStack(Stack& MyStack, int index, int k) 
+// Удаление элементов перед и после элемента с заданным ключом
+void deleteBeforeAndAfterStack(Stack& MyStack, const char* target) 
 {
+    if (MyStack.head == nullptr) 
+    {
+        return;
+    }
+
     Stack temp;
     SetStack(temp);
-    int currentIndex = 0;
-    
+    char buffer[256];
+    bool found = false;
+
     while (MyStack.head != nullptr) 
     {
-        int val = Peek(MyStack);
+        strcpy(buffer, Peek(MyStack));
         Pop(MyStack);
-        if (currentIndex >= index && currentIndex < index + k) 
+
+        if (strcmp(buffer, target) == 0 && !found) 
         {
-            // Пропускаем (удаляем)
+            found = true;
+            // Удаляем элемент перед найденным (он сейчас на вершине temp)
+            if (temp.head != nullptr) 
+            {
+                Pop(temp);
+            }
+            Push(temp, buffer);
+            // Удаляем элемент после найденного (он сейчас на вершине MyStack)
+            if (MyStack.head != nullptr) 
+            {
+                Pop(MyStack);
+            }
         } 
         else 
         {
-            Push(temp, val);
+            Push(temp, buffer);
+        }
+    }
+
+    if (!found) 
+    {
+        cout << "Элемент с ключом \"" << target << "\" не найден." << endl;
+    }
+
+    while (temp.head != nullptr) 
+    {
+        Push(MyStack, Peek(temp));
+        Pop(temp);
+    }
+}
+
+// Добавление K элементов в начало (на вершину стека)
+void addKToStartStack(Stack& MyStack, int k) 
+{
+    char buffer[256];
+    for (int i = 0; i < k; i++) 
+    {
+        cout << "Введите строку для " << i + 1 << "-го элемента в начало: ";
+        cin >> buffer;
+        Push(MyStack, buffer);
+    }
+}
+
+// Добавление K элементов в конец (на дно стека)
+void addKToEndStack(Stack& MyStack, int k) 
+{
+    char buffer[256];
+    for (int i = 0; i < k; i++) 
+    {
+        cout << "Введите строку для " << i + 1 << "-го элемента в конец: ";
+        cin >> buffer;
+        addToBottomStack(MyStack, buffer);
+    }
+}
+
+// Удаление K элементов начиная с заданного индекса (0 - вершина)
+void deleteKStack(Stack& MyStack, int index, int k) 
+{
+    if (index < 0 || k <= 0) 
+    {
+        return;
+    }
+    Stack temp;
+    SetStack(temp);
+    int currentIndex = 0;
+    char buffer[256];
+    
+    while (MyStack.head != nullptr) 
+    {
+        strcpy(buffer, Peek(MyStack));
+        Pop(MyStack);
+        if (currentIndex >= index && currentIndex < index + k) 
+        {
+            // Пропускаем (элемент удалён)
+        } 
+        else 
+        {
+            Push(temp, buffer);
         }
         currentIndex++;
     }
@@ -235,36 +297,50 @@ void deleteKStack(Stack& MyStack, int index, int k)
     }
 }
 
-// Добавление K элементов с заданного индекса
+// Добавление K элементов начиная с заданного индекса (0 - вершина)
 void addKStack(Stack& MyStack, int index, int k) 
 {
+    char buffer[256];
     for (int i = 0; i < k; i++) 
     {
-        int val;
-        cout << "Введите значение для " << i + 1 << "-го элемента: ";
-        cin >> val;
-        addAtIndexStack(MyStack, val, index);
+        cout << "Введите строку для " << i + 1 << "-го нового элемента: ";
+        cin >> buffer;
+        addAtIndexStack(MyStack, buffer, index + i);
     }
 }
 
-// Сортировка стека
-void sortStack(Stack& MyStack, bool ascending) 
+// Сортировка стека методом вставки по алфавиту (пошаговая)
+void sortStack(Stack& MyStack) 
 {
+    if (MyStack.head == nullptr || MyStack.head->next_ptr == nullptr) 
+    {
+        return;
+    }
+
     Stack temp;
     SetStack(temp);
+    int step = 1;
+    char current[256];
     
     while (MyStack.head != nullptr) 
     {
-        int current = Peek(MyStack);
+        strcpy(current, Peek(MyStack));
         Pop(MyStack);
         
-        while (temp.head != nullptr && (ascending ? Peek(temp) < current : Peek(temp) > current)) 
+        while (temp.head != nullptr && strcmp(Peek(temp), current) > 0) 
         {
             Push(MyStack, Peek(temp));
             Pop(temp);
         }
         Push(temp, current);
+
+        cout << "Шаг " << step++ << " (обработан элемент \"" << current << "\"):" << endl;
+        cout << "  Вспомогательный стек (отсортированная часть): ";
+        Show(temp);
+        cout << "  Основной стек (оставшаяся часть):            ";
+        Show(MyStack);
     }
+
     while (temp.head != nullptr) 
     {
         Push(MyStack, Peek(temp));
@@ -272,21 +348,22 @@ void sortStack(Stack& MyStack, bool ascending)
     }
 }
 
-
 int main() 
 {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
 
-    int val, idx, k, target;
+    char val[256], target[256];
+    int n, idx, k;
 
     Stack s;
     SetStack(s);
 
-    // Создание
+    // Создание стека
     cout << "Создание стека" << endl;
-    cout << "Введите 3 элемента:" << endl;
-    for (int i = 0; i < 3; i++) 
+    cout << "Введите количество элементов для начального заполнения: ";
+    cin >> n;
+    for (int i = 0; i < n; i++) 
     {
         cout << "Элемент " << i + 1 << ": "; 
         cin >> val;
@@ -294,61 +371,78 @@ int main()
     }
     Show(s);
 
-    // Добавление элементов в начало и конец стека
-    cout << "\nДобавление элементов" << endl;
-    cout << "Введите значение для добавления в НАЧАЛО (вершину): "; 
+    // Удаление элементов перед и после заданного ключа
+    cout << "\nУдаление элементов перед и после заданного ключа" << endl;
+    cout << "Введите заданный ключ (строку): "; 
+    cin >> target;
+    deleteBeforeAndAfterStack(s, target);
+    Show(s);
+
+    // Добавление по K элементов в начало и в конец стека
+    cout << "\nДобавление по K элементов в начало и в конец" << endl;
+    cout << "Введите количество элементов K: "; 
+    cin >> k;
+    addKToStartStack(s, k);
+    cout << "После добавления в начало: ";
+    Show(s);
+
+    addKToEndStack(s, k);
+    cout << "После добавления в конец: ";
+    Show(s);
+
+    // Добавление элементов в начало, конец и по индексу (с 0)
+    cout << "\nДобавление элементов (начало, конец, индекс с 0)" << endl;
+    cout << "Введите строку для добавления в НАЧАЛО (вершину): "; 
     cin >> val;
     Push(s, val);
     Show(s);
 
-    cout << "Введите значение для добавления в КОНЕЦ (дно): "; 
+    cout << "Введите строку для добавления в КОНЕЦ (дно): "; 
     cin >> val;
     addToBottomStack(s, val);
     Show(s);
 
-    cout << "Введите значение и ИНДЕКС для добавления: "; 
+    cout << "Введите строку и ИНДЕКС (с 0) для добавления: "; 
     cin >> val >> idx;
     addAtIndexStack(s, val, idx);
     Show(s);
 
-    // Добавление до/после
-    cout << "\nДобавление до/после заданного" << endl;
+    // Добавление до и после заданного элемента
+    cout << "\nДобавление до и после заданного" << endl;
     cout << "Введите ЗАДАННЫЙ элемент: "; 
     cin >> target;
-    cout << "Введите значение ДО него: "; 
+    cout << "Введите строку ДО него: "; 
     cin >> val;
     addBeforeStack(s, target, val);
     Show(s);
 
-    cout << "Введите значение ПОСЛЕ него: "; 
+    cout << "Введите строку ПОСЛЕ него: "; 
     cin >> val;
     addAfterStack(s, target, val);
     Show(s);
 
-    // Удаление K элемнтов
-    cout << "\nУдаление K элементов с индекса" << endl;
-    cout << "Введите ИНДЕКС и КОЛИЧЕСТВО: "; 
+    // Удаление и добавление K элементов по индексу (с 0)
+    cout << "\nУдаление K элементов с индекса (с 0)" << endl;
+    cout << "Введите ИНДЕКС (с 0) и КОЛИЧЕСТВО: "; 
     cin >> idx >> k;
     deleteKStack(s, idx, k);
     Show(s);
 
-    // Добавление K элементов
-    cout << "\nДобавление K элементов с индекса" << endl;
-    cout << "Введите ИНДЕКС и КОЛИЧЕСТВО: "; 
+    cout << "\nДобавление K элементов с индекса (с 0)" << endl;
+    cout << "Введите ИНДЕКС (с 0) и КОЛИЧЕСТВО: "; 
     cin >> idx >> k;
     addKStack(s, idx, k);
     Show(s);
 
-    // Сортировка
-    cout << "\nСортировка стека" << endl;
-    cout << "1 - по возрастанию, 0 - по убыванию: "; 
-    cin >> val;
-    sortStack(s, val == 1);
+    // Сортировка по алфавиту
+    cout << "\nСортировка стека по алфавиту" << endl;
+    sortStack(s);
+    cout << "Отсортированный стек: ";
     Show(s);
 
-    // Удаление
+    // Очистка
     ClearStack(s);
-    cout << "Стек после очистки: "; 
+    cout << "\nСтек после очистки: "; 
     Show(s);
 
     cout << "\nПрограмма завершена успешно" << endl;
