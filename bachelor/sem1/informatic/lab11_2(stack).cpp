@@ -309,7 +309,7 @@ void addKStack(Stack& MyStack, int index, int k)
     }
 }
 
-// Сортировка стека методом вставки по алфавиту (пошаговая)
+// Сортировка стека методом вставки (пошаговая)
 void sortStack(Stack& MyStack) 
 {
     if (MyStack.head == nullptr || MyStack.head->next_ptr == nullptr) 
