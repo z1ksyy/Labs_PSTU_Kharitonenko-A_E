@@ -12,7 +12,7 @@ struct Node1
     Node1* next;
 };
 
-// Узел двунаправленного списка (Вариант 21: ключевое поле типа char*)
+// Узел двунаправленного списка
 struct Node2 
 {
     char* data;
@@ -228,7 +228,7 @@ void deleteList1(Node1*& head)
         delete temp;
     }
 }
-// Функции для двунаправленного списка (Вариант 21)
+// Функции для двунаправленного списка 
 
 // Вспомогательная функция создания узла со строкой
 Node2* createNode2(const char* value) 
@@ -351,7 +351,7 @@ Node2* addAfter2(Node2* head, const char* target, const char* value)
     return head;
 }
 
-// Удаление элементов ПЕРЕД и ПОСЛЕ элемента с заданным ключом (Вариант 21)
+// Удаление элементов ПЕРЕД и ПОСЛЕ элемента с заданным ключом
 Node2* deleteBeforeAndAfter2(Node2* head, const char* target) 
 {
     Node2* temp = head;
@@ -400,7 +400,7 @@ Node2* deleteBeforeAndAfter2(Node2* head, const char* target)
     return head;
 }
 
-// Добавление K элементов в НАЧАЛО списка (Вариант 21)
+// Добавление K элементов в НАЧАЛО списка 
 Node2* addKToStart2(Node2* head, int k) 
 {
     char buffer[256];
@@ -413,7 +413,7 @@ Node2* addKToStart2(Node2* head, int k)
     return head;
 }
 
-// Добавление K элементов в КОНЕЦ списка (Вариант 21)
+// Добавление K элементов в КОНЕЦ списка
 Node2* addKToEnd2(Node2* head, int k) 
 {
     char buffer[256];
@@ -657,8 +657,8 @@ int main()
     deleteList1(head1);
     printList1(head1);
 
-    // 2. ДВУНАПРАВЛЕННЫЙ СПИСОК (ВАРИАНТ 21: КЛЮЧ char*)
-    cout << "\nРАБОТА С ДВУНАПРАВЛЕННЫМ СПИСКОМ (ВАРИАНТ 21)" << endl;
+    // 2. ДВУНАПРАВЛЕННЫЙ СПИСОК
+    cout << "\nРАБОТА С ДВУНАПРАВЛЕННЫМ СПИСКОМ" << endl;
 
     Node2* head2 = nullptr;
     char strVal[256], strTarget[256];
