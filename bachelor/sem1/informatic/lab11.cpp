@@ -18,6 +18,7 @@ struct Node2
     Node2* prev;
 };
 
+
 // Функции для однонаправленного списка
 
 
@@ -151,39 +152,6 @@ Node1* addK1(Node1* head, int index, int k)
     return head;
 }
 
-// Сортировка методом вставки
-Node1* sortList1(Node1* head, bool ascending) 
-{
-    if (!head || !head->next) 
-    {
-        return head;
-    }
-    Node1* sorted = nullptr;
-    Node1* current = head;
-    
-    while (current) 
-    {
-        Node1* next = current->next;
-        if (!sorted || (ascending ? current->data < sorted->data : current->data > sorted->data)) 
-        {
-            current->next = sorted;
-            sorted = current;
-        } 
-        else 
-        {
-            Node1* temp = sorted;
-            while (temp->next && (ascending ? temp->next->data < current->data : temp->next->data > current->data)) 
-            {
-                temp = temp->next;
-            }
-            current->next = temp->next;
-            temp->next = current;
-        }
-        current = next;
-    }
-    return sorted;
-}
-
 // Вывод списка на экран
 void printList1(Node1* head) 
 {
@@ -199,6 +167,51 @@ void printList1(Node1* head)
         temp = temp->next;
     }
     cout << "NULL" << endl;
+}
+
+// Сортировка методом вставки по возрастанию (пошаговая)
+Node1* sortList1(Node1* head) 
+{
+    if (!head || !head->next) 
+    {
+        return head;
+    }
+
+    Node1* sorted = nullptr;
+    Node1* current = head;
+    int step = 1;
+    
+    while (current) 
+    {
+        Node1* next = current->next;
+        int insertedVal = current->data;
+
+        if (!sorted || current->data < sorted->data) 
+        {
+            current->next = sorted;
+            sorted = current;
+        } 
+        else 
+        {
+            Node1* temp = sorted;
+            while (temp->next && temp->next->data < current->data) 
+            {
+                temp = temp->next;
+            }
+            current->next = temp->next;
+            temp->next = current;
+        }
+
+        current = next;
+
+        cout << "Шаг " << step++ << " (вставлен элемент " << insertedVal << "):" << endl;
+        cout << "  Отсортированная часть: ";
+        printList1(sorted);
+        cout << "  Оставшаяся часть:      ";
+        printList1(current);
+    }
+
+    return sorted;
 }
 
 // Удаление всего списка
@@ -362,26 +375,6 @@ Node2* addK2(Node2* head, int index, int k)
     return head;
 }
 
-// Сортировка (обмен значений)
-Node2* sortList2(Node2* head, bool ascending) 
-{
-    if (!head) 
-    {
-        return head;
-    }
-    for (Node2* i = head; i->next != nullptr; i = i->next) 
-    {
-        for (Node2* j = i->next; j != nullptr; j = j->next) 
-        {
-            if (ascending ? i->data > j->data : i->data < j->data) 
-            {
-                swap(i->data, j->data);
-            }
-        }
-    }
-    return head;
-}
-
 // Вывод списка (в прямом и обратном порядке)
 void printList2(Node2* head) 
 {
@@ -410,6 +403,63 @@ void printList2(Node2* head)
         temp = temp->prev;
     }
     cout << endl;
+}
+
+// Сортировка методом вставки для двунаправленного списка по возрастанию (пошаговая)
+Node2* sortList2(Node2* head) 
+{
+    if (!head || !head->next) 
+    {
+        return head;
+    }
+
+    Node2* sorted = nullptr;
+    Node2* current = head;
+    int step = 1;
+
+    while (current) 
+    {
+        Node2* next = current->next;
+        int insertedVal = current->data;
+
+        current->prev = nullptr;
+        current->next = nullptr;
+
+        if (!sorted || current->data < sorted->data) 
+        {
+            current->next = sorted;
+            if (sorted) 
+            {
+                sorted->prev = current;
+            }
+            sorted = current;
+        } 
+        else 
+        {
+            Node2* temp = sorted;
+            while (temp->next && temp->next->data < current->data) 
+            {
+                temp = temp->next;
+            }
+            current->next = temp->next;
+            if (temp->next) 
+            {
+                temp->next->prev = current;
+            }
+            temp->next = current;
+            current->prev = temp;
+        }
+
+        current = next;
+
+        cout << "Шаг " << step++ << " (вставлен элемент " << insertedVal << "):" << endl;
+        cout << "  Отсортированная часть:" << endl;
+        printList2(sorted);
+        cout << "  Оставшаяся часть:" << endl;
+        printList2(current);
+    }
+
+    return sorted;
 }
 
 // Удаление всего списка
@@ -505,10 +555,8 @@ int main()
     printList1(head1);
 
     // Сортировка
-    cout << "\nСортировка" << endl;
-    cout << "Введите 1 для сортировки по возрастанию, 0 - по убыванию: "; 
-    cin >> val;
-    head1 = sortList1(head1, val == 1);
+    cout << "\nСортировка по возрастанию" << endl;
+    head1 = sortList1(head1);
     cout << "Отсортированный список: "; 
     printList1(head1);
 
@@ -520,11 +568,11 @@ int main()
 
     // Двунаправленный список
 
-    cout << "РАБОТА С ДВУНАПРАВЛЕННЫМ СПИСКОМ" << endl;
+    cout << "\nРАБОТА С ДВУНАПРАВЛЕННЫМ СПИСКОМ" << endl;
 
     Node2* head2 = nullptr;
 
-    // Пункт 1: Создание
+    // Создание
     cout << "\nСоздание списка" << endl;
     cout << "Введите 3 элемента для начального заполнения списка:" << endl;
     for (int i = 0; i < 3; i++) 
@@ -593,10 +641,8 @@ int main()
     printList2(head2);
 
     // Сортировка
-    cout << "\nСортировка" << endl;
-    cout << "Введите 1 для сортировки по возрастанию, 0 - по убыванию: "; 
-    cin >> val;
-    head2 = sortList2(head2, val == 1);
+    cout << "\nСортировка по возрастанию" << endl;
+    head2 = sortList2(head2);
     cout << "Отсортированный список:" << endl; 
     printList2(head2);
 
