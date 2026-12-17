@@ -215,7 +215,7 @@ void addAfterQueue(Queue& q, const char* target, const char* value)
         dequeue(temp);
     }
 }
-// Удаление элементов перед и после элемента с заданным ключом (через очередь)
+// Удаление элементов перед и после элемента с заданным ключом
 void deleteBeforeAndAfterQueue(Queue& q, const char* target) 
 {
     if (isEmptyQueue(q)) 
@@ -345,7 +345,7 @@ void addKQueue(Queue& q, int index, int k)
     }
 }
 
-// Сортировка очереди методом вставки по алфавиту (пошаговая)
+// Сортировка очереди методом вставки (пошаговая)
 void sortQueue(Queue& q) 
 {
     if (isEmptyQueue(q) || q.head->next == nullptr) 
@@ -481,7 +481,7 @@ int main()
     printQueue(q);
 
     // Сортировка по алфавиту
-    cout << "\nСортировка очереди по алфавиту" << endl;
+    cout << "\nСортировка очереди" << endl;
     sortQueue(q);
     cout << "Отсортированная очередь: ";
     printQueue(q);
