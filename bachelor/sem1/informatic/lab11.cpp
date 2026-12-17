@@ -48,6 +48,10 @@ Node1* addToEnd1(Node1* head, int value)
 // Добавление по индексу (0 - начало)
 Node1* addAtIndex1(Node1* head, int value, int index) 
 {
+    if (index < 0) 
+    {
+        return head;
+    }
     if (index == 0) 
     {
         return addToStart1(head, value);
@@ -104,12 +108,12 @@ Node1* addAfter1(Node1* head, int target, int value)
     return head;
 }
 
-// Удаление K элементов с заданного индекса
+// Удаление K элементов начиная с заданного индекса (0 - начало)
 Node1* deleteK1(Node1* head, int index, int k) 
 {
-    if (!head) 
+    if (!head || index < 0 || k <= 0) 
     {
-        return nullptr;
+        return head;
     }
     if (index == 0) 
     {
@@ -139,7 +143,7 @@ Node1* deleteK1(Node1* head, int index, int k)
     return head;
 }
 
-// Добавление K элементов с заданного индекса
+// Добавление K элементов начиная с заданного индекса (0 - начало)
 Node1* addK1(Node1* head, int index, int k) 
 {
     for (int i = 0; i < k; ++i) 
@@ -147,7 +151,7 @@ Node1* addK1(Node1* head, int index, int k)
         int val;
         cout << "Введите значение для " << i + 1 << "-го нового элемента: ";
         cin >> val;
-        head = addAtIndex1(head, val, index); 
+        head = addAtIndex1(head, val, index + i); 
     }
     return head;
 }
@@ -224,7 +228,6 @@ void deleteList1(Node1*& head)
         delete temp;
     }
 }
-
 // Функции для двунаправленного списка (Вариант 21)
 
 // Вспомогательная функция создания узла со строкой
@@ -267,17 +270,26 @@ Node2* addToEnd2(Node2* head, const char* value)
     newNode->prev = temp;
     return head;
 }
+
 // Добавление по индексу (0 - начало)
 Node2* addAtIndex2(Node2* head, const char* value, int index) 
 {
-    if (index <= 0 || !head) 
+    if (index < 0) 
+    {
+        return head;
+    }
+    if (index == 0) 
     {
         return addToStart2(head, value);
     }
     Node2* temp = head;
-    for (int i = 0; i < index - 1 && temp->next; ++i) 
+    for (int i = 0; i < index - 1 && temp; ++i) 
     {
         temp = temp->next;
+    }
+    if (!temp) 
+    {
+        return head;
     }
     Node2* newNode = createNode2(value);
     newNode->next = temp->next;
@@ -339,7 +351,7 @@ Node2* addAfter2(Node2* head, const char* target, const char* value)
     return head;
 }
 
-// Удаление элементов ПЕРЕД и ПОСЛЕ элемента с заданным ключом
+// Удаление элементов ПЕРЕД и ПОСЛЕ элемента с заданным ключом (Вариант 21)
 Node2* deleteBeforeAndAfter2(Node2* head, const char* target) 
 {
     Node2* temp = head;
@@ -388,7 +400,7 @@ Node2* deleteBeforeAndAfter2(Node2* head, const char* target)
     return head;
 }
 
-// Добавление K элементов в НАЧАЛО списка
+// Добавление K элементов в НАЧАЛО списка (Вариант 21)
 Node2* addKToStart2(Node2* head, int k) 
 {
     char buffer[256];
@@ -401,7 +413,7 @@ Node2* addKToStart2(Node2* head, int k)
     return head;
 }
 
-// Добавление K элементов в КОНЕЦ списка 
+// Добавление K элементов в КОНЕЦ списка (Вариант 21)
 Node2* addKToEnd2(Node2* head, int k) 
 {
     char buffer[256];
@@ -414,12 +426,12 @@ Node2* addKToEnd2(Node2* head, int k)
     return head;
 }
 
-// Удаление K элементов с заданного индекса
+// Удаление K элементов начиная с заданного индекса (0 - начало)
 Node2* deleteK2(Node2* head, int index, int k) 
 {
-    if (!head) 
+    if (!head || index < 0 || k <= 0) 
     {
-        return nullptr;
+        return head;
     }
     Node2* temp = head;
     for (int i = 0; i < index && temp; ++i) 
@@ -445,6 +457,19 @@ Node2* deleteK2(Node2* head, int index, int k)
         temp = temp->next;
         delete[] toDelete->data;
         delete toDelete;
+    }
+    return head;
+}
+
+// Добавление K элементов начиная с заданного индекса (0 - начало)
+Node2* addK2(Node2* head, int index, int k) 
+{
+    char buffer[256];
+    for (int i = 0; i < k; ++i) 
+    {
+        cout << "Введите строку для " << i + 1 << "-го нового элемента: ";
+        cin >> buffer;
+        head = addAtIndex2(head, buffer, index + i); 
     }
     return head;
 }
@@ -479,7 +504,7 @@ void printList2(Node2* head)
     cout << endl;
 }
 
-// Сортировка методом вставки (пошаговая)
+// Сортировка методом вставки по алфавиту (пошаговая)
 Node2* sortList2(Node2* head) 
 {
     if (!head || !head->next) 
@@ -555,7 +580,7 @@ int main()
 
     int val, idx, k, target, n;
 
-    // 1. ОДНОНАПРАВЛЕННЫЙ СПИСОК (БАЗОВЫЕ ОПЕРАЦИИ)
+    // 1. ОДНОНАПРАВЛЕННЫЙ СПИСОК
     cout << "РАБОТА С ОДНОНАПРАВЛЕННЫМ СПИСКОМ" << endl;
 
     Node1* head1 = nullptr;
@@ -571,7 +596,7 @@ int main()
     cout << "Текущий список: "; 
     printList1(head1);
 
-    cout << "\nДобавление (начало, конец, индекс)" << endl;
+    cout << "\nДобавление (начало, конец, индекс с 0)" << endl;
     cout << "Введите значение для добавления в НАЧАЛО: "; 
     cin >> val;
     head1 = addToStart1(head1, val);
@@ -584,7 +609,7 @@ int main()
     cout << "Список: "; 
     printList1(head1);
 
-    cout << "Введите значение и ИНДЕКС для добавления: "; 
+    cout << "Введите значение и ИНДЕКС (с 0) для добавления: "; 
     cin >> val >> idx;
     head1 = addAtIndex1(head1, val, idx);
     cout << "Список: "; 
@@ -605,8 +630,8 @@ int main()
     cout << "Список: "; 
     printList1(head1);
 
-    cout << "\nУдаление K элементов с индекса" << endl;
-    cout << "Введите ИНДЕКС, с которого удалять: "; 
+    cout << "\nУдаление K элементов с индекса (с 0)" << endl;
+    cout << "Введите ИНДЕКС (с 0), с которого удалять: "; 
     cin >> idx;
     cout << "Введите КОЛИЧЕСТВО элементов для удаления: "; 
     cin >> k;
@@ -614,8 +639,8 @@ int main()
     cout << "Список после удаления: "; 
     printList1(head1);
 
-    cout << "\nДобавление K элементов с индекса" << endl;
-    cout << "Введите ИНДЕКС, с которого добавлять: "; 
+    cout << "\nДобавление K элементов с индекса (с 0)" << endl;
+    cout << "Введите ИНДЕКС (с 0), с которого добавлять: "; 
     cin >> idx;
     cout << "Введите КОЛИЧЕСТВО элементов для добавления: "; 
     cin >> k;
@@ -632,8 +657,8 @@ int main()
     deleteList1(head1);
     printList1(head1);
 
-    // 2. ДВУНАПРАВЛЕННЫЙ СПИСОК 
-    cout << "\nРАБОТА С ДВУНАПРАВЛЕННЫМ СПИСКОМ" << endl;
+    // 2. ДВУНАПРАВЛЕННЫЙ СПИСОК (ВАРИАНТ 21: КЛЮЧ char*)
+    cout << "\nРАБОТА С ДВУНАПРАВЛЕННЫМ СПИСКОМ (ВАРИАНТ 21)" << endl;
 
     Node2* head2 = nullptr;
     char strVal[256], strTarget[256];
@@ -668,13 +693,32 @@ int main()
     cout << "Список после добавления в конец:" << endl; 
     printList2(head2);
 
-    cout << "\n4. Пошаговая сортировка" << endl;
+    cout << "\n4. Добавление и удаление K элементов с индекса (с 0)" << endl;
+    cout << "Введите ИНДЕКС (с 0), с которого добавлять: "; 
+    cin >> idx;
+    cout << "Введите КОЛИЧЕСТВО элементов для добавления: "; 
+    cin >> k;
+    head2 = addK2(head2, idx, k);
+    cout << "Список после добавления по индексу:" << endl; 
+    printList2(head2);
+
+    cout << "Введите ИНДЕКС (с 0), с которого удалять: "; 
+    cin >> idx;
+    cout << "Введите КОЛИЧЕСТВО элементов для удаления: "; 
+    cin >> k;
+    head2 = deleteK2(head2, idx, k);
+    cout << "Список после удаления по индексу:" << endl; 
+    printList2(head2);
+
+    cout << "\n5. Пошаговая сортировка по алфавиту" << endl;
     head2 = sortList2(head2);
     cout << "Отсортированный список:" << endl; 
     printList2(head2);
-    cout << "\n5. Удаление списка" << endl;
+
+    cout << "\n6. Удаление списка" << endl;
     deleteList2(head2);
     printList2(head2);
+
     cout << "\nПрограмма успешно завершена." << endl;
     return 0;
 }
