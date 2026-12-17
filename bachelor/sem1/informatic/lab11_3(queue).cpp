@@ -1,14 +1,14 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
 #include <windows.h>
+#include <cstring>
 
 using namespace std;
 
-
 // Структура узла и самой очереди
-
 struct QueueNode 
 {
-    int data;
+    char* data;
     QueueNode* next;
 };
 
@@ -19,6 +19,7 @@ struct Queue
     int size;
 };
 
+// Инициализация очереди
 void initQueue(Queue& q) 
 {
     q.head = nullptr;
@@ -26,38 +27,20 @@ void initQueue(Queue& q)
     q.size = 0;
 }
 
+// Проверка очереди на пустоту
 bool isEmptyQueue(Queue& q) 
 {
     return q.head == nullptr;
 }
 
-QueueNode* add_begin1(QueueNode* first, int val) 
+// Добавление в конец очереди (базовая операция enqueue)
+void enqueue(Queue& q, const char* value) 
 {
-    QueueNode* p = new QueueNode;
-    p->data = val;
-    p->next = first;
-    return p;
-}
+    QueueNode* newNode = new QueueNode;
+    newNode->data = new char[strlen(value) + 1];
+    strcpy(newNode->data, value);
+    newNode->next = nullptr;
 
-void update_queue_tail(Queue& q) 
-{
-    if (q.head == nullptr) 
-    {
-        q.tail = nullptr;
-        return;
-    }
-    QueueNode* cur = q.head;
-    while (cur->next != nullptr) 
-    {
-        cur = cur->next;
-    }
-    q.tail = cur;
-}
-
-// Добавление в конец
-void enqueue(Queue& q, int value) 
-{
-    QueueNode* newNode = new QueueNode{value, nullptr};
     if (isEmptyQueue(q)) 
     {
         q.head = newNode;
@@ -71,7 +54,7 @@ void enqueue(Queue& q, int value)
     q.size++;
 }
 
-// Извлечение из начала
+// Извлечение из начала очереди (базовая операция dequeue)
 void dequeue(Queue& q) 
 {
     if (isEmptyQueue(q)) 
@@ -84,11 +67,12 @@ void dequeue(Queue& q)
     {
         q.tail = nullptr;
     }
+    delete[] temp->data;
     delete temp;
     q.size--;
 }
 
-// Вывод очереди
+// Вывод очереди на экран
 void printQueue(Queue& q) 
 {
     if (isEmptyQueue(q)) 
@@ -115,170 +99,294 @@ void clearQueue(Queue& q)
     }
 }
 
-// Добавление в начало очереди
-void addToStartQueue(Queue& q, int value) 
+// Добавление в начало очереди (через вспомогательную очередь)
+void addToStartQueue(Queue& q, const char* value) 
 {
-    q.head = add_begin1(q.head, value);
-    update_queue_tail(q);
-    q.size++;
+    Queue temp;
+    initQueue(temp);
+
+    while (!isEmptyQueue(q)) 
+    {
+        enqueue(temp, q.head->data);
+        dequeue(q);
+    }
+
+    enqueue(q, value);
+
+    while (!isEmptyQueue(temp)) 
+    {
+        enqueue(q, temp.head->data);
+        dequeue(temp);
+    }
 }
 
-// Добавление по индексу (0 - начало)
-void addAtIndexQueue(Queue& q, int value, int index) 
+// Добавление по индексу (0 - начало) через очередь
+void addAtIndexQueue(Queue& q, const char* value, int index) 
 {
-    if (index == 0) 
+    if (index < 0 || index > q.size) 
     {
-        addToStartQueue(q, value);
         return;
     }
-    QueueNode* temp = q.head;
-    for (int i = 0; i < index - 1 && temp; ++i) 
+
+    Queue temp;
+    initQueue(temp);
+    int currentIndex = 0;
+
+    while (!isEmptyQueue(q) && currentIndex < index) 
     {
-        temp = temp->next;
+        enqueue(temp, q.head->data);
+        dequeue(q);
+        currentIndex++;
     }
-    if (!temp) 
+
+    enqueue(temp, value);
+
+    while (!isEmptyQueue(q)) 
     {
-        enqueue(q, value);
-        return;
+        enqueue(temp, q.head->data);
+        dequeue(q);
     }
-    QueueNode* newNode = new QueueNode{value, temp->next};
-    temp->next = newNode;
-    if (newNode->next == nullptr) 
+
+    while (!isEmptyQueue(temp)) 
     {
-        q.tail = newNode;
+        enqueue(q, temp.head->data);
+        dequeue(temp);
     }
-    q.size++;
 }
 
-// Добавление до заданного
-void addBeforeQueue(Queue& q, int target, int value) 
+// Добавление до заданного элемента (через очередь)
+void addBeforeQueue(Queue& q, const char* target, const char* value) 
 {
     if (isEmptyQueue(q)) 
     {
         return;
     }
-    if (q.head->data == target) 
-    {
-        addToStartQueue(q, value);
-        return;
-    }
-    QueueNode* temp = q.head;
-    while (temp->next && temp->next->data != target) 
-    {
-        temp = temp->next;
-    }
-    if (temp->next) 
-    {
-        temp->next = new QueueNode{value, temp->next};
-        q.size++;
-    }
-}
 
-// Добавление после заданного
-void addAfterQueue(Queue& q, int target, int value) 
-{
-    QueueNode* temp = q.head;
-    while (temp && temp->data != target) 
+    Queue temp;
+    initQueue(temp);
+    bool found = false;
+
+    while (!isEmptyQueue(q)) 
     {
-        temp = temp->next;
-    }
-    if (temp) 
-    {
-        QueueNode* newNode = new QueueNode{value, temp->next};
-        temp->next = newNode;
-        if (newNode->next == nullptr) 
+        if (strcmp(q.head->data, target) == 0 && !found) 
         {
-            q.tail = newNode;
+            enqueue(temp, value);
+            found = true;
         }
-        q.size++;
+        enqueue(temp, q.head->data);
+        dequeue(q);
+    }
+
+    while (!isEmptyQueue(temp)) 
+    {
+        enqueue(q, temp.head->data);
+        dequeue(temp);
     }
 }
 
-// Удаление K элементов с индекса
-void deleteKQueue(Queue& q, int index, int k) 
+// Добавление после заданного элемента (через очередь)
+void addAfterQueue(Queue& q, const char* target, const char* value) 
 {
     if (isEmptyQueue(q)) 
     {
         return;
     }
-    if (index == 0) 
+
+    Queue temp;
+    initQueue(temp);
+    bool found = false;
+
+    while (!isEmptyQueue(q)) 
     {
-        for (int i = 0; i < k && q.head; ++i) 
+        bool isTarget = (strcmp(q.head->data, target) == 0 && !found);
+        enqueue(temp, q.head->data);
+        dequeue(q);
+
+        if (isTarget) 
         {
+            enqueue(temp, value);
+            found = true;
+        }
+    }
+
+    while (!isEmptyQueue(temp)) 
+    {
+        enqueue(q, temp.head->data);
+        dequeue(temp);
+    }
+}
+// Удаление элементов перед и после элемента с заданным ключом (через очередь)
+void deleteBeforeAndAfterQueue(Queue& q, const char* target) 
+{
+    if (isEmptyQueue(q)) 
+    {
+        return;
+    }
+
+    Queue temp;
+    initQueue(temp);
+    char prev[256];
+    bool hasPrev = false;
+    bool found = false;
+
+    while (!isEmptyQueue(q)) 
+    {
+        if (!found && strcmp(q.head->data, target) == 0) 
+        {
+            found = true;
+            // Предыдущий элемент (prev) не переносим в temp — он удаляется
+            hasPrev = false;
+
+            // Сохраняем сам найденный элемент
+            enqueue(temp, q.head->data);
+            dequeue(q);
+
+            // Если после него есть следующий элемент — извлекаем и удаляем его
+            if (!isEmptyQueue(q)) 
+            {
+                dequeue(q);
+            }
+        } 
+        else 
+        {
+            if (hasPrev) 
+            {
+                enqueue(temp, prev);
+            }
+            strcpy(prev, q.head->data);
+            hasPrev = true;
             dequeue(q);
         }
-        return;
     }
-    QueueNode* temp = q.head;
-    for (int i = 0; i < index - 1 && temp; ++i) 
+
+    if (hasPrev) 
     {
-        temp = temp->next;
+        enqueue(temp, prev);
     }
-    if (!temp) 
+
+    if (!found) 
     {
-        return;
+        cout << "Элемент с ключом \"" << target << "\" не найден." << endl;
     }
-    for (int i = 0; i < k && temp->next; ++i) 
+
+    while (!isEmptyQueue(temp)) 
     {
-        QueueNode* toDelete = temp->next;
-        temp->next = toDelete->next;
-        if (toDelete == q.tail) 
-        {
-            q.tail = temp;
-        }
-        delete toDelete;
-        q.size--;
+        enqueue(q, temp.head->data);
+        dequeue(temp);
     }
 }
 
-// Добавление K элементов с индекса
-void addKQueue(Queue& q, int index, int k) 
+// Добавление K элементов в начало очереди
+void addKToStartQueue(Queue& q, int k) 
 {
+    char buffer[256];
     for (int i = 0; i < k; i++) 
     {
-        int val;
-        cout << "Введите значение для " << i + 1 << "-го элемента: ";
-        cin >> val;
-        addAtIndexQueue(q, val, index);
+        cout << "Введите строку для " << i + 1 << "-го элемента в начало: ";
+        cin >> buffer;
+        addToStartQueue(q, buffer);
     }
 }
 
-// Сортировка очереди методом вставки
-void sortQueue(Queue& q, bool ascending) 
+// Добавление K элементов в конец очереди
+void addKToEndQueue(Queue& q, int k) 
 {
-    if (isEmptyQueue(q)) 
+    char buffer[256];
+    for (int i = 0; i < k; i++) 
+    {
+        cout << "Введите строку для " << i + 1 << "-го элемента в конец: ";
+        cin >> buffer;
+        enqueue(q, buffer);
+    }
+}
+
+// Удаление K элементов начиная с заданного индекса (0 - начало) через очередь
+void deleteKQueue(Queue& q, int index, int k) 
+{
+    if (isEmptyQueue(q) || index < 0 || k <= 0) 
+    {
+        return;
+    }
+
+    Queue temp;
+    initQueue(temp);
+    int currentIndex = 0;
+
+    while (!isEmptyQueue(q)) 
+    {
+        if (currentIndex >= index && currentIndex < index + k) 
+        {
+            dequeue(q);
+        } 
+        else 
+        {
+            enqueue(temp, q.head->data);
+            dequeue(q);
+        }
+        currentIndex++;
+    }
+
+    while (!isEmptyQueue(temp)) 
+    {
+        enqueue(q, temp.head->data);
+        dequeue(temp);
+    }
+}
+
+// Добавление K элементов начиная с заданного индекса (0 - начало)
+void addKQueue(Queue& q, int index, int k) 
+{
+    char buffer[256];
+    for (int i = 0; i < k; i++) 
+    {
+        cout << "Введите строку для " << i + 1 << "-го нового элемента: ";
+        cin >> buffer;
+        addAtIndexQueue(q, buffer, index + i);
+    }
+}
+
+// Сортировка очереди методом вставки по алфавиту (пошаговая)
+void sortQueue(Queue& q) 
+{
+    if (isEmptyQueue(q) || q.head->next == nullptr) 
     {
         return;
     }
 
     Queue sortedQ;
     initQueue(sortedQ);
+    int step = 1;
+    char current[256];
 
-    // Извлекаем элементы из исходной очереди
     while (!isEmptyQueue(q)) 
     {
-        int current = q.head->data;
-        dequeue(q); // Достаем из начала
+        strcpy(current, q.head->data);
+        dequeue(q);
 
-        // Ищем место для вставки текущего элемента во временную очередь
-        while (!isEmptyQueue(sortedQ) && (ascending ? sortedQ.tail->data > current : sortedQ.tail->data < current)) 
+        int remaining = sortedQ.size;
+        while (remaining > 0 && strcmp(sortedQ.head->data, current) < 0) 
         {
-            enqueue(q, sortedQ.head->data); // Возвращаем "неправильные" элементы в исходную
+            enqueue(sortedQ, sortedQ.head->data);
             dequeue(sortedQ);
+            remaining--;
         }
-        
-        // Вставляем текущий элемент в sortedQ
+
         enqueue(sortedQ, current);
 
-        // Возвращаем отложенные элементы обратно в sortedQ
-        while (!isEmptyQueue(q)) 
+        while (remaining > 0) 
         {
-            enqueue(sortedQ, q.head->data);
-            dequeue(q);
+            enqueue(sortedQ, sortedQ.head->data);
+            dequeue(sortedQ);
+            remaining--;
         }
+
+        cout << "Шаг " << step++ << " (вставлен элемент \"" << current << "\"):" << endl;
+        cout << "  Отсортированная очередь: ";
+        printQueue(sortedQ);
+        cout << "  Оставшаяся очередь:      ";
+        printQueue(q);
     }
 
-    // Перекладываем готовый результат обратно в исходную очередь
     while (!isEmptyQueue(sortedQ)) 
     {
         enqueue(q, sortedQ.head->data);
@@ -286,21 +394,22 @@ void sortQueue(Queue& q, bool ascending)
     }
 }
 
-
 int main() 
 {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
 
-    int val, idx, k, target;
+    char val[256], target[256];
+    int n, idx, k;
 
     Queue q;
     initQueue(q);
 
-    // Создание
+    // Создание очереди
     cout << "Создание очереди" << endl;
-    cout << "Введите 3 элемента:" << endl;
-    for (int i = 0; i < 3; i++) 
+    cout << "Введите количество элементов для начального заполнения: ";
+    cin >> n;
+    for (int i = 0; i < n; i++) 
     {
         cout << "Элемент " << i + 1 << ": "; 
         cin >> val;
@@ -308,61 +417,78 @@ int main()
     }
     printQueue(q);
 
-    // Добавление
-    cout << "\nДобавление элементов" << endl;
-    cout << "Введите значение для добавления в НАЧАЛО: "; 
+    // Удаление элементов перед и после заданного ключа
+    cout << "\nУдаление элементов перед и после заданного ключа" << endl;
+    cout << "Введите заданный ключ (строку): "; 
+    cin >> target;
+    deleteBeforeAndAfterQueue(q, target);
+    printQueue(q);
+
+    // Добавление по K элементов в начало и в конец очереди
+    cout << "\nДобавление по K элементов в начало и в конец" << endl;
+    cout << "Введите количество элементов K: "; 
+    cin >> k;
+    addKToStartQueue(q, k);
+    cout << "После добавления в начало: ";
+    printQueue(q);
+
+    addKToEndQueue(q, k);
+    cout << "После добавления в конец: ";
+    printQueue(q);
+
+    // Добавление элементов в начало, конец и по индексу (с 0)
+    cout << "\nДобавление элементов (начало, конец, индекс с 0)" << endl;
+    cout << "Введите строку для добавления в НАЧАЛО: "; 
     cin >> val;
     addToStartQueue(q, val);
     printQueue(q);
 
-    cout << "Введите значение для добавления в КОНЕЦ: "; 
+    cout << "Введите строку для добавления в КОНЕЦ: "; 
     cin >> val;
     enqueue(q, val);
     printQueue(q);
 
-    cout << "Введите значение и ИНДЕКС: "; 
+    cout << "Введите строку и ИНДЕКС (с 0): "; 
     cin >> val >> idx;
     addAtIndexQueue(q, val, idx);
     printQueue(q);
 
-    // Добавление до/после
-    cout << "\nДобавление до/после заданного" << endl;
+    // Добавление до и после заданного элемента
+    cout << "\nДобавление до и после заданного" << endl;
     cout << "Введите ЗАДАННЫЙ элемент: "; 
     cin >> target;
-    cout << "Введите значение ДО него: "; 
+    cout << "Введите строку ДО него: "; 
     cin >> val;
     addBeforeQueue(q, target, val);
     printQueue(q);
 
-    cout << "Введите значение ПОСЛЕ него: "; 
+    cout << "Введите строку ПОСЛЕ него: "; 
     cin >> val;
     addAfterQueue(q, target, val);
     printQueue(q);
 
-    // Удаление K элементов
-    cout << "\nПункт 4: Удаление K элементов с индекса" << endl;
-    cout << "Введите ИНДЕКС и КОЛИЧЕСТВО: "; 
+    // Удаление и добавление K элементов по индексу (с 0)
+    cout << "\nУдаление K элементов с индекса (с 0)" << endl;
+    cout << "Введите ИНДЕКС (с 0) и КОЛИЧЕСТВО: "; 
     cin >> idx >> k;
     deleteKQueue(q, idx, k);
     printQueue(q);
 
-    // Добавление K элементов
-    cout << "\nДобавление K элементов с индекса" << endl;
-    cout << "Введите ИНДЕКС и КОЛИЧЕСТВО: "; 
+    cout << "\nДобавление K элементов с индекса (с 0)" << endl;
+    cout << "Введите ИНДЕКС (с 0) и КОЛИЧЕСТВО: "; 
     cin >> idx >> k;
     addKQueue(q, idx, k);
     printQueue(q);
 
-    // Сортировка
-    cout << "\nСортировка" << endl;
-    cout << "1 - по возрастанию, 0 - по убыванию: "; 
-    cin >> val;
-    sortQueue(q, val == 1);
+    // Сортировка по алфавиту
+    cout << "\nСортировка очереди по алфавиту" << endl;
+    sortQueue(q);
+    cout << "Отсортированная очередь: ";
     printQueue(q);
 
-    // Удаление
+    // Очистка
     clearQueue(q);
-    cout << "Очередь после очистки: "; 
+    cout << "\nОчередь после очистки: "; 
     printQueue(q);
 
     cout << "\nПрограмма завершена успешно." << endl;
